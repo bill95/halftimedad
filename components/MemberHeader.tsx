@@ -21,11 +21,7 @@ export default function MemberHeader({
     <header className="site-header">
       <div className="site-header-inner">
         <Link className="brand" href="/member">
-          <span className="brand-mark">
-            <i />
-            <i />
-          </span>
-          <span>HalfTimeDad</span>
+          <picture><source media="(max-width: 480px)" srcSet="/brand/htd-mark.svg" /><img className="brand-lockup" src="/brand/htd-lockup-on-light.svg" alt="HalfTimeDad" width={191} height={30} /></picture>
         </Link>
         {/* Deliberately not .site-header nav: that element is hidden below
             940px, which left members with no navigation at all on a phone. */}

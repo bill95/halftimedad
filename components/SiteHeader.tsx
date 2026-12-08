@@ -13,11 +13,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link className="brand" href="/">
-          <span className="brand-mark">
-            <i />
-            <i />
-          </span>
-          <span>HalfTimeDad</span>
+          <picture><source media="(max-width: 480px)" srcSet="/brand/htd-mark.svg" /><img className="brand-lockup" src="/brand/htd-lockup-on-light.svg" alt="HalfTimeDad" width={191} height={30} /></picture>
         </Link>
         <nav aria-label="Primary navigation">
           <Link href="/#story">Our story</Link>

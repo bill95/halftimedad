@@ -518,3 +518,10 @@ main.member-home > .script-footnote { margin-top: 3.5rem; padding-top: 1.4rem; b
 .tool-card-photo .tool-status{color:var(--paper)}.tool-card-photo p{color:#d5ded7}.tool-card-photo .card-link{color:var(--lime)}
 @media(max-width:680px){.scene-band{margin-top:40px}.scene-band .scene{aspect-ratio:4/3;border-radius:18px}.alone-section:before{background:rgba(11,36,27,.86)}}
 .site-header-social{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;color:var(--muted);transition:color .2s,background .2s}.site-header-social:hover{color:var(--forest);background:rgba(21,60,47,.08)}
+
+/* Wordmark A (Dec 2026): pause mark + Fraunces 600, outlined. Files in public/brand. */
+.brand-lockup{display:block;height:30px;width:auto}
+.footer-brand .brand-lockup{height:34px}
+@media(max-width:680px){.site-header .brand-lockup{height:26px}}
+@media(max-width:480px){.site-header .brand-lockup{height:34px;width:34px}.site-header-inner{gap:14px}.site-header-actions{gap:.8rem}}
+.footer-grid>div{min-width:0}
