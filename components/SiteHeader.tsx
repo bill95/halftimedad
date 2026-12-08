@@ -26,6 +26,19 @@ export default function SiteHeader() {
           <Link href="/#join">Founding Hundred</Link>
         </nav>
         <div className="site-header-actions">
+          <a
+            className="site-header-social"
+            href="https://www.instagram.com/half_time_dad/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="HalfTimeDad on Instagram"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" />
+            </svg>
+          </a>
           <Link className="site-header-signin" href="/login">
             Sign in
           </Link>
