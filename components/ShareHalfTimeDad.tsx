@@ -9,7 +9,7 @@ type ShareHalfTimeDadProps = {
   url?: string;
 };
 
-const shareText = "No dad should have to navigate the hardest season of his life alone. HalfTimeDad offers practical tools and perspective for dads navigating divorce.";
+const shareText = "No dad should have to navigate the hardest season of his life alone. HalfTimeDad offers practical tools and perspective for dads navigating separation or divorce. Own the second half.";
 
 export default function ShareHalfTimeDad({ className = "", label = "Share with a dad", url: shareLink }: ShareHalfTimeDadProps) {
   const [status, setStatus] = useState("");

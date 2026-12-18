@@ -7,7 +7,7 @@ import Attribution from "@/components/Attribution";
 
 export const metadata: Metadata = {
   title: { default: "HalfTimeDad | Perspective Before Reaction", template: "%s | HalfTimeDad" },
-  description: "Practical tools and a supportive village helping dads think clearly, reduce stress, and keep their kids at the center.",
+  description: "Own the second half. Practical tools and a crew of dads for life after separation or divorce, with the kids at the center.",
   metadataBase: new URL("https://halftimedad.co"),
   openGraph: {
     title: "HalfTimeDad | The Founding Hundred",
