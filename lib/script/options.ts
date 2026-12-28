@@ -15,6 +15,13 @@ export const OUTCOMES = [
   { value: "decline", label: "Saying no" },
 ] as const;
 
+/** What he pasted: his own draft, or a message he received and needs to answer. */
+export const MODES = [
+  { value: "draft", label: "I'm about to send this" },
+  { value: "received", label: "I got this message" },
+] as const;
+
+export type ScriptMode = (typeof MODES)[number]["value"];
 export type Channel = (typeof CHANNELS)[number]["value"];
 export type Outcome = (typeof OUTCOMES)[number]["value"];
 

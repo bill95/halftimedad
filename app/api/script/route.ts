@@ -4,7 +4,7 @@ import { getAccess } from "@/lib/access";
 import { trackServer } from "@/lib/analytics";
 import { logScriptUsage } from "@/lib/supabase-admin";
 import { FREE_MONTHLY_LIMIT, PAID_MONTHLY_LIMIT } from "@/lib/script/prompt";
-import { parseRewriteInput, rewrite, type RewriteResult } from "@/lib/script/rewrite";
+import { outcomeForLog, parseRewriteInput, rewrite, type RewriteResult } from "@/lib/script/rewrite";
 
 export const runtime = "nodejs";
 
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     await logScriptUsage({
       user_id: access.userId,
       channel: input.channel,
-      outcome: input.outcome,
+      outcome: outcomeForLog(input),
       input_chars: input.draft.length,
       output_chars: result.rewritten.length,
       was_paid: isPaid,
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     console.error("[script] usage log failed", error);
   }
 
-  await trackServer("script_used", { tier: isPaid ? "paid" : "free", channel: input.channel, outcome: input.outcome });
+  await trackServer("script_used", { tier: isPaid ? "paid" : "free", channel: input.channel, outcome: outcomeForLog(input) });
 
   const limit = isPaid ? PAID_MONTHLY_LIMIT : FREE_MONTHLY_LIMIT;
   return NextResponse.json({ ...result, remaining: Math.max(0, limit - used - 1) });

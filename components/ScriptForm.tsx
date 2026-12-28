@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CHANNELS, OUTCOMES, FREE_MONTHLY_LIMIT, type Channel, type Outcome } from "@/lib/script/options";
+import { CHANNELS, MODES, OUTCOMES, FREE_MONTHLY_LIMIT, type Channel, type Outcome, type ScriptMode } from "@/lib/script/options";
 import { trackClient } from "@/components/Attribution";
+import NotLegalAdvice from "@/components/NotLegalAdvice";
 import SaveCard from "@/components/SaveCard";
 
 /**
@@ -22,6 +23,7 @@ type Result = {
   rewritten: string;
   changes: string[];
   warning: string | null;
+  legal?: boolean;
   blocked: boolean;
   remaining?: number;
 };
@@ -33,7 +35,9 @@ type Result = {
  *   mode "member" /member/script, signed in. Free 3 a month, members 100.
  */
 export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "member"; tier?: "free" | "paid" }) {
+  const [kind, setKind] = useState<ScriptMode>("draft");
   const [draft, setDraft] = useState("");
+  const [answer, setAnswer] = useState("");
   const [channel, setChannel] = useState<Channel>("text");
   const [outcome, setOutcome] = useState<Outcome>("request");
   const [result, setResult] = useState<Result | null>(null);
@@ -42,11 +46,13 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
   const [working, setWorking] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const received = kind === "received";
+
   async function post(url: string) {
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ draft, channel, outcome }),
+      body: JSON.stringify({ mode: kind, draft, channel, outcome, answer }),
     });
     const body = (await response.json().catch(() => ({}))) as Partial<Result> & { message?: string; useMember?: boolean };
     return { response, body };
@@ -54,7 +60,7 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
 
   async function submit() {
     if (!draft.trim()) {
-      setError("Paste the message you want to send.");
+      setError(received ? "Paste the message you got." : "Paste the message you want to send.");
       return;
     }
     setWorking(true);
@@ -106,6 +112,7 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
             type="button"
             className="script-example-try"
             onClick={() => {
+              setKind("draft");
               setDraft(EXAMPLE.before);
               setOutcome("request");
               trackClient("script_example_loaded", { mode });
@@ -116,18 +123,56 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
         </div>
       ) : null}
 
+      <fieldset className="checkin-scale">
+        <legend>What are you pasting?</legend>
+        <div className="checkin-scale-options">
+          {MODES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`checkin-scale-option${kind === option.value ? " selected" : ""}`}
+              aria-pressed={kind === option.value}
+              onClick={() => {
+                if (kind === option.value) return;
+                setKind(option.value);
+                setResult(null);
+                setError("");
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="checkin-field">
-        <span>{mode === "try" ? "The message you got, or the one you are about to send" : "Your message"}</span>
+        <span>{received ? "The message you got" : "Your message"}</span>
         <textarea
           rows={mode === "try" ? 5 : 7}
           value={draft}
-          placeholder="Type it the way you want to say it. Nobody sees this but you, and it is not saved."
+          placeholder={
+            received
+              ? "Paste what they sent. It is not saved."
+              : "Type it the way you want to say it. Nobody sees this but you, and it is not saved."
+          }
           onChange={(event) => {
             setDraft(event.target.value);
             if (error) setError("");
           }}
         />
       </label>
+
+      {received ? (
+        <label className="checkin-field">
+          <span>What do you want to say back? (optional)</span>
+          <textarea
+            rows={2}
+            value={answer}
+            placeholder="A few words is fine: yes to Friday, no to the extra night. Leave it blank if you haven't decided."
+            onChange={(event) => setAnswer(event.target.value)}
+          />
+        </label>
+      ) : null}
 
       <fieldset className="checkin-scale">
         <legend>Sending it by</legend>
@@ -146,22 +191,24 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
         </div>
       </fieldset>
 
-      <fieldset className="checkin-scale">
-        <legend>What you need from it</legend>
-        <div className="checkin-scale-options">
-          {OUTCOMES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`checkin-scale-option${outcome === option.value ? " selected" : ""}`}
-              aria-pressed={outcome === option.value}
-              onClick={() => setOutcome(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {!received ? (
+        <fieldset className="checkin-scale">
+          <legend>What you need from it</legend>
+          <div className="checkin-scale-options">
+            {OUTCOMES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={`checkin-scale-option${outcome === option.value ? " selected" : ""}`}
+                aria-pressed={outcome === option.value}
+                onClick={() => setOutcome(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       {error ? (
         <p className="charter-error" role="alert">
@@ -170,7 +217,7 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
       ) : null}
 
       <button type="button" className="button button-primary" onClick={submit} disabled={working}>
-        {working ? "Working on it" : "Rewrite it"}
+        {working ? "Working on it" : received ? "Write my reply" : "Rewrite it"}
       </button>
 
       {mode === "member" && tier === "free" && !result && limit === "none" ? (
@@ -206,7 +253,7 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
           {!result.blocked ? (
             <div className="script-output">
               <div className="member-card-head">
-                <span>Send this instead</span>
+                <span>{received ? "Send this back" : "Send this instead"}</span>
                 <button type="button" className="script-copy" onClick={copy}>
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -218,7 +265,7 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
           {result.changes.length > 0 ? (
             <div className="script-changes">
               <div className="member-card-head">
-                <span>What changed</span>
+                <span>{received ? "Why it says that" : "What changed"}</span>
               </div>
               <ul>
                 {result.changes.map((change, index) => (
@@ -227,6 +274,8 @@ export default function ScriptForm({ mode, tier = "free" }: { mode: "try" | "mem
               </ul>
             </div>
           ) : null}
+
+          {result.legal ? <NotLegalAdvice variant="referral" /> : null}
 
           {mode === "member" && tier === "free" && typeof result.remaining === "number" ? (
             <p className="script-footnote">

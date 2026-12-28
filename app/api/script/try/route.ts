@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { getAccess } from "@/lib/access";
 import { trackServer } from "@/lib/analytics";
-import { parseRewriteInput, rewrite } from "@/lib/script/rewrite";
+import { outcomeForLog, parseRewriteInput, rewrite } from "@/lib/script/rewrite";
 import { countScriptTrials, logScriptTrial } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     await logScriptTrial({
       visitor,
       channel: input.channel,
-      outcome: input.outcome,
+      outcome: outcomeForLog(input),
       input_chars: input.draft.length,
       output_chars: result.rewritten.length,
     });
@@ -90,6 +90,6 @@ export async function POST(request: Request) {
     console.error("[script/try] trial log failed", error);
   }
 
-  await trackServer("script_used", { tier: "anonymous", channel: input.channel, outcome: input.outcome });
+  await trackServer("script_used", { tier: "anonymous", channel: input.channel, outcome: outcomeForLog(input) });
   return NextResponse.json(result);
 }
