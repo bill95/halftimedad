@@ -23,6 +23,8 @@ function signOffFor(channel: Channel, firstName: string | null) {
 /** Shared by rewrites and replies. */
 const KIDS_PLANS_HUMOR = `KIDS ARE NOT THE MESSENGER
 If his words use the kids to carry the ask ("the kids want", "ask them", "they told me they don't want to go"), make it his own request.
+Keep the direction of what he wants. "The kids don't want to go this weekend" means he wants to change this weekend, so the rewrite asks about changing it. Never answer the draft as if she had sent it, and never write that a plan stands, or is off, unless he said so.
+If he never says what he wants instead, do not invent it. Open the conversation as his own ask, for example: "I'd like to talk about changing this weekend's plan. When can we talk today?" Then use "changes" to tell him the message is stronger if he adds the specific change he wants.
 A child's view may stay as one short, neutral fact if he included it. It is never the reason she has to say yes, and never a quote used against her.
 Never suggest asking a child to choose, report on the other home, or pass on a message.
 When you make this change, say so in "changes".
