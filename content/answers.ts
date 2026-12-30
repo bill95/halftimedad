@@ -228,7 +228,7 @@ HalfTimeDad offers support tools and community, not therapy or medical advice. I
     },
     legalEdge:
       "If you are in the middle of a custody case, ask your attorney before you talk about the divorce online or in writing. What you post or send can come up in court.",
-    published: false,
+    published: true,
     updated: "2026-12-30",
   },
 ];
