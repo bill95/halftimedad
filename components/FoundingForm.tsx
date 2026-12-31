@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { readSource, trackClient } from "@/components/Attribution";
-import { pricingFor, type Plan } from "@/content/pricing";
+import { activeTier, pricingFor, type Plan } from "@/content/pricing";
 
 // No founder number yet: it is issued when the payment clears.
 type Result = { reservationId?: string; message?: string; referralCode?: string };
@@ -13,6 +13,10 @@ const ANNUAL_SAVINGS = "Save 17%";
 
 const MONTHLY = pricingFor("monthly");
 const ANNUAL = pricingFor("annual");
+
+// Shown only while founding prices are live, so it switches itself off when
+// NEXT_PUBLIC_ACTIVE_TIER flips to "standard" on January 31.
+const FOUNDING_LIVE = activeTier() === "founding";
 
 export default function FoundingForm() {
   const [plan, setPlan] = useState<Plan>("annual");
@@ -93,6 +97,7 @@ export default function FoundingForm() {
       <button type="button" className={plan === "monthly" ? "active" : ""} onClick={() => setPlan("monthly")} aria-pressed={plan === "monthly"}><span>Monthly</span><strong>{MONTHLY.display} <small>/ month</small></strong></button>
       <button type="button" className={plan === "annual" ? "active" : ""} onClick={() => setPlan("annual")} aria-pressed={plan === "annual"}><span>Annual · {ANNUAL_SAVINGS}</span><strong>{ANNUAL.display} <small>/ year</small></strong></button>
     </div>
+    {FOUNDING_LIVE && <p className="form-explainer"><strong>Join before January 31 for {selected.display} {selected.cadence}. After that it’s {pricingFor(plan, "standard").display}.</strong> Your founding price stays put for as long as you’re a member.</p>}
     <p className="form-explainer">Membership begins today. You’ll continue to Stripe’s secure checkout. Your founder number is issued when payment goes through.</p>
     <div className="field-row"><label><span>First name</span><input name="firstName" autoComplete="given-name" required /></label><label><span>Email</span><input name="email" type="email" autoComplete="email" required /></label></div>
     <label><span>What would help most right now? <em>Optional</em></span><textarea name="challenge" rows={3} placeholder="A difficult message, parenting schedule, money, feeling less alone…" /></label>
